@@ -197,7 +197,7 @@ class GlobalObjectivesFragment : Fragment(), GoalsListener {
 
         // respond to event
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.goalsEvents.collect { event ->
                     when (event) {
                         is GlobalObjectivesViewModel.GoalsEvent.NavigateToAddGlobalGoalScreen -> {

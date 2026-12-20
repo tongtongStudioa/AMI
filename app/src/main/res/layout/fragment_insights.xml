@@ -31,14 +31,111 @@
             android:layout_height="wrap_content"
             android:padding="15dp">
 
+            <!-- Global Period Navigation Bar -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/period_nav_card"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_prev_period"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="&lt;"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/tv_period_label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/montserrat_medium"
+                            android:gravity="center"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            tools:text="01 Oct - 07 Oct" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_next_period"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="&gt;"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chip_group_period"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_week"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="Semaine" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_month"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Mois" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_year"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Année" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_all"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Global" />
+
+                    </com.google.android.material.chip.ChipGroup>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- tasks and projects achievements -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/section1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:padding="5dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toBottomOf="@id/period_nav_card">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/tv_title_section1"
@@ -110,6 +207,18 @@
                                     app:layout_constraintStart_toStartOf="@+id/materialTextView"
                                     app:layout_constraintTop_toBottomOf="@+id/materialTextView"
                                     tools:text="5" />
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:id="@+id/tv_nb_tasks_created"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    app:layout_constraintEnd_toEndOf="@+id/tv_nb_tasks_completed"
+                                    app:layout_constraintStart_toStartOf="@+id/tv_nb_tasks_completed"
+                                    app:layout_constraintTop_toBottomOf="@+id/tv_nb_tasks_completed"
+                                    tools:text="Créées : 10" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -268,105 +377,68 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/on_time_completion_rate_view"
-                android:layout_width="wrap_content"
+                style="@style/Widget.Material3.CardView.Elevated"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tasks_achievement_by_period">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="10dp">
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/materialTextView3"
-                        style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:text="@string/on_time_completion_rate_information"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/materialTextView3"
+                            style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textStyle="bold"
+                            android:text="@string/on_time_completion_rate_information" />
+
+                        <ImageView
+                            android:id="@+id/iv_info_on_time"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Info"
+                            android:src="@drawable/baseline_info_24"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/tv_on_time_completion_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:textAppearance="@style/TextAppearance.Ami.Headline5"
                         android:textColor="?attr/colorOnPrimaryContainer"
-                        app:layout_constraintEnd_toEndOf="@+id/materialTextView3"
-                        app:layout_constraintStart_toStartOf="@+id/materialTextView3"
-                        app:layout_constraintTop_toBottomOf="@id/materialTextView3"
                         tools:text="52,0%" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <!-- late completion stats -->
-            <!--<HorizontalScrollView
-                android:id="@+id/late_completion_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                android:scrollbars="none"
-                app:layout_constraintTop_toBottomOf="@+id/tasks_achievement_by_period">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="10dp">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/on_time_completion_rate_view"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/late_completion_line_chart"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-
-                        <androidx.constraintlayout.widget.ConstraintLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:padding="10dp">
-
-                            <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/materialTextView3"
-                                style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                                android:text="@string/on_time_completion_rate_information"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toTopOf="parent" />
-
-                            <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/tv_on_time_completion_time"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Ami.Headline5"
-                                android:textColor="@color/md_theme_light_primary"
-                                app:layout_constraintEnd_toEndOf="@+id/materialTextView3"
-                                app:layout_constraintStart_toStartOf="@+id/materialTextView3"
-                                app:layout_constraintTop_toBottomOf="@id/materialTextView3"
-                                tools:text="52,0%" />
-
-                        </androidx.constraintlayout.widget.ConstraintLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
 
                     <com.github.mikephil.charting.charts.LineChart
                         android:id="@+id/late_completion_line_chart"
-                        android:layout_width="250dp"
-                        android:layout_height="190dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </HorizontalScrollView>-->
+                        android:layout_width="match_parent"
+                        android:layout_height="180dp"
+                        android:layout_marginTop="12dp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
 
             <!-- time worked -->
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -421,107 +493,67 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/time_estimation_accuracy_view"
-                android:layout_width="wrap_content"
+                style="@style/Widget.Material3.CardView.Elevated"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginStart="25dp"
-                android:layout_marginEnd="25dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/work_time_committement_section">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="10dp">
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/materialTextView4"
-                        style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/estimation_time_accuracy_information"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/materialTextView4"
+                            style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textStyle="bold"
+                            android:text="@string/estimation_time_accuracy_information" />
+
+                        <ImageView
+                            android:id="@+id/iv_info_accuracy"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Info"
+                            android:src="@drawable/baseline_info_24"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/tv_estimation_time_accuracy"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:textAppearance="@style/TextAppearance.Ami.Headline5"
                         android:textColor="?attr/colorOnPrimaryContainer"
-                        app:layout_constraintEnd_toEndOf="@+id/materialTextView4"
-                        app:layout_constraintStart_toStartOf="@+id/materialTextView4"
-                        app:layout_constraintTop_toBottomOf="@+id/materialTextView4"
                         tools:text="78%" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-            <!--<HorizontalScrollView
-                android:id="@+id/estimation_accuracy_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_constraintTop_toBottomOf="@+id/work_time_committement_section"
-                android:scrollbars="none">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/time_estimation_accuracy_view"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/estimation_accuracy_line_chart"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-
-                        <androidx.constraintlayout.widget.ConstraintLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:padding="10dp">
-
-                            <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/materialTextView4"
-                                style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/estimation_time_accuracy_information"
-                                app:layout_constraintEnd_toEndOf="parent"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toTopOf="parent" />
-
-                            <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/tv_estimation_time_accuracy"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Ami.Headline5"
-                                android:textColor="@color/md_theme_light_primary"
-                                app:layout_constraintEnd_toEndOf="@+id/materialTextView4"
-                                app:layout_constraintStart_toStartOf="@+id/materialTextView4"
-                                app:layout_constraintTop_toBottomOf="@+id/materialTextView4"
-                                tools:text="78%" />
-
-                        </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    </com.google.android.material.card.MaterialCardView>
 
                     <com.github.mikephil.charting.charts.LineChart
                         android:id="@+id/estimation_accuracy_line_chart"
-                        android:layout_width="250dp"
-                        android:layout_height="190dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/time_estimation_accuracy_view"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:layout_width="match_parent"
+                        android:layout_height="180dp"
+                        android:layout_marginTop="12dp" />
 
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </HorizontalScrollView>-->
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/section3"
@@ -662,10 +694,84 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                <!-- Priority distribution chart -->
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/priority_distribution_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/habit_completion_rate_view">
 
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/tv_priority_title"
+                        style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Répartition par priorité (%)"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <com.github.mikephil.charting.charts.BarChart
+                        android:id="@+id/priority_bar_chart"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:layout_marginTop="8dp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tv_priority_title" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <!-- Future workload card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/future_workload_card"
+                    style="@style/Widget.Material3.CardView.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/priority_distribution_section">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/tv_future_workload_title"
+                            style="@style/TextAppearance.Ami.InsightsSubtitleStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textStyle="bold"
+                            android:text="Charge de travail futur (tâches à venir)" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/tv_future_workload"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="@style/TextAppearance.Ami.Headline5"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            tools:text="12 tâches en attente" />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
-
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

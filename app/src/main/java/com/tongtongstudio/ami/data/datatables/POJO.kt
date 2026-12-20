@@ -382,3 +382,10 @@ data class RepeatProcess(val newDueDate: Long, val timesSkipped: Int = 0)
 data class IndicatorRateByPeriod(val period: String, val rate: Float)
 
 data class CountSinceLastCompletion(val lastCompletionDate: String, val missedCount: Int)
+
+data class PriorityDistribution(
+    @ColumnInfo(name = "high_count") val highCount: Int = 0,
+    @ColumnInfo(name = "medium_count") val mediumCount: Int = 0,
+    @ColumnInfo(name = "low_count") val lowCount: Int = 0,
+    @ColumnInfo(name = "total_count") val totalCount: Int = 0
+)

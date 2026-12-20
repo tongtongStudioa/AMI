@@ -22,10 +22,17 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.navigation.NavigationView
 import com.tongtongstudio.ami.NavigationGraphDirections
 import com.tongtongstudio.ami.R
+import com.tongtongstudio.ami.data.ColorTheme
+import com.tongtongstudio.ami.data.PreferencesManager
+import com.tongtongstudio.ami.data.ThemeMode
 import com.tongtongstudio.ami.data.datatables.Assessment
 import com.tongtongstudio.ami.receiver.ASSESSMENT_ID
 import dagger.hilt.android.AndroidEntryPoint
 import hotchemi.android.rate.AppRate
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -38,11 +45,33 @@ class MainActivity : AppCompatActivity() { //, TutorialTrigger {
     //private val prefs by lazy { getSharedPreferences("tutorial_prefs", Context.MODE_PRIVATE) }
     //private lateinit var appTutorial: AppTutorial
 
+    @Inject
+    lateinit var preferencesManager: PreferencesManager
+
     val viewModel: MainViewModel by viewModels()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val themePrefs = getSharedPreferences("theme_prefs", MODE_PRIVATE)
+        val colorThemeName = themePrefs.getString("color_theme", ColorTheme.BLUE.name)
+        val colorTheme = try { ColorTheme.valueOf(colorThemeName ?: "BLUE") } catch (e: Exception) { ColorTheme.BLUE }
+        when (colorTheme) {
+            ColorTheme.BLUE -> setTheme(R.style.Theme_AMI_Blue)
+            ColorTheme.EMERALD -> setTheme(R.style.Theme_AMI_Emerald)
+            ColorTheme.PURPLE -> setTheme(R.style.Theme_AMI_Purple)
+        }
+
         super.onCreate(savedInstanceState)
+        
+        lifecycleScope.launch {
+            preferencesManager.globalPreferencesFlow.collect { prefs ->
+                when (prefs.themeMode) {
+                    ThemeMode.SYSTEM -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+                    ThemeMode.LIGHT -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                    ThemeMode.DARK -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                }
+            }
+        }
         //appTutorial = AppTutorial(this, this, prefs)
         setContentView(R.layout.activity_main)
 
@@ -106,11 +135,6 @@ class MainActivity : AppCompatActivity() { //, TutorialTrigger {
                 }
                 R.id.rate_item -> {
                     rateMe()
-                    drawerLayout.closeDrawer(GravityCompat.START)
-                    true
-                }
-                R.id.support -> {
-                    openBuyMeCoffeePage()
                     drawerLayout.closeDrawer(GravityCompat.START)
                     true
                 }
@@ -200,13 +224,6 @@ class MainActivity : AppCompatActivity() { //, TutorialTrigger {
                 )
             )
         }
-    }
-
-    private fun openBuyMeCoffeePage() {
-        val url = "https://www.buymeacoffee.com/tongtongStudioa"
-        val intent = Intent(Intent.ACTION_VIEW)
-        intent.data = url.toUri()
-        startActivity(intent)
     }
 
     /*override fun triggerTutorialFor(fragment: Fragment) {

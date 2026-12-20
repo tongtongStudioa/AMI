@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
@@ -19,6 +20,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialContainerTransform
 import com.google.android.material.transition.MaterialElevationScale
@@ -27,6 +29,7 @@ import com.tongtongstudio.ami.R
 import com.tongtongstudio.ami.adapter.ThingToDoItemCallback
 import com.tongtongstudio.ami.adapter.thingToDo.InteractionListener
 import com.tongtongstudio.ami.adapter.thingToDo.ThingToDoAdapter
+import com.tongtongstudio.ami.data.datatables.Status
 import com.tongtongstudio.ami.data.datatables.Task
 import com.tongtongstudio.ami.data.datatables.ThingToDo
 import com.tongtongstudio.ami.databinding.FragmentProjectDetailsBinding
@@ -47,18 +50,32 @@ class ProjectDetailsFragment : Fragment(R.layout.fragment_project_details), Inte
     private val sharedViewModel: MainViewModel by activityViewModels()
     private lateinit var subTaskAdapter: ThingToDoAdapter
 
+    private var allSubTasks: List<ThingToDo> = emptyList()
+    private var currentStatusFilter: String? = null
+
+    private fun filterSubTasks(subTasks: List<ThingToDo>, status: String?): List<ThingToDo> {
+        if (status == null) return subTasks
+        return subTasks.filter { it.taskRelations.mainTask.status == status }
+    }
+
     private lateinit var uiState: DetailsProjectUiState
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         sharedElementEnterTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = resources.getInteger(R.integer.long_duration).toLong()
+            scrimColor = Color.TRANSPARENT
+        }
+        sharedElementReturnTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
             duration = resources.getInteger(R.integer.long_duration).toLong()
             scrimColor = Color.TRANSPARENT
         }
 
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 sharedViewModel.mainEvent.collect { event ->
                     when (event) {
                         is MainViewModel.SharedEvent.NavigateToEditScreen -> {
@@ -186,7 +203,8 @@ class ProjectDetailsFragment : Fragment(R.layout.fragment_project_details), Inte
                 if (it.project != null) {
                     updateProjectInformation(it.project)
                 }
-                updateSubTasksDisplay(it.subTasks)
+                allSubTasks = it.subTasks
+                updateSubTasksDisplay(filterSubTasks(allSubTasks, currentStatusFilter))
             }
         }
         return binding.root
@@ -207,15 +225,38 @@ class ProjectDetailsFragment : Fragment(R.layout.fragment_project_details), Inte
                     sharedViewModel.addSubThingTodo(mainTask)
                 }
             }
+            chipGroupStatus.setOnCheckedStateChangeListener { _, checkedIds ->
+                val checkedId = checkedIds.firstOrNull() ?: R.id.chip_all
+                currentStatusFilter = when (checkedId) {
+                    R.id.chip_not_started -> Status.NOT_STARTED.name
+                    R.id.chip_in_progress -> Status.IN_PROGRESS.name
+                    R.id.chip_finished -> Status.FINISHED.name
+                    else -> null
+                }
+                updateSubTasksDisplay(filterSubTasks(allSubTasks, currentStatusFilter))
+            }
         }
 
         val callback = object : ThingToDoItemCallback<ThingToDoAdapter>(
             subTaskAdapter, ItemTouchHelper.RIGHT or ItemTouchHelper.LEFT, requireContext()
         ) {
             override fun actionOnRightSwiped(thingToDo: ThingToDo, position: Int) {
-                // delete task
-                sharedViewModel.deleteTask(thingToDo, requireContext())
-                subTaskAdapter.notifyItemRemoved(position)
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Confirmer la suppression")
+                    .setMessage("Voulez-vous vraiment supprimer cet élément ?")
+                    .setPositiveButton("Supprimer") { dialog, _ ->
+                        sharedViewModel.deleteTask(thingToDo, requireContext())
+                        subTaskAdapter.notifyItemRemoved(position)
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton("Annuler") { dialog, _ ->
+                        subTaskAdapter.notifyItemChanged(position)
+                        dialog.dismiss()
+                    }
+                    .setOnCancelListener {
+                        subTaskAdapter.notifyItemChanged(position)
+                    }
+                    .show()
             }
 
             override fun actionLeftSwiped(thingToDo: ThingToDo, position: Int) {
@@ -226,10 +267,8 @@ class ProjectDetailsFragment : Fragment(R.layout.fragment_project_details), Inte
         }
         ItemTouchHelper(callback).attachToRecyclerView(binding.rvSubtasks)
 
-        (requireView().parent as ViewGroup).viewTreeObserver.addOnPreDrawListener {
-                startPostponedEnterTransition()
-                true
-            }
+        postponeEnterTransition()
+        view.doOnPreDraw { startPostponedEnterTransition() }
     }
 
     // function to set up toolbar with collapse toolbar and link to drawer layout

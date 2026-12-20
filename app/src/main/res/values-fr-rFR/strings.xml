@@ -283,4 +283,16 @@
     <string name="btn_save_database">Sauvegarder la base de données</string>
     <string name="btn_import_database">Importer la base de données</string>
     <string name="btn_delete_data">Supprimer vos données</string>
+    <string name="appearance_and_theme">Apparence et Thème</string>
+    <string name="display_mode">Mode d\'affichage</string>
+    <string name="theme_system">Par défaut du système</string>
+    <string name="theme_light">Mode clair</string>
+    <string name="theme_dark">Mode sombre</string>
+    <string name="color_theme_title">Thème de couleurs</string>
+    <string name="color_blue">Bleu Classique</string>
+    <string name="color_emerald">Vert Émeraude</string>
+    <string name="color_purple">Violet</string>
+    <string name="nb_tasks_created">Créées : %d</string>
+    <string name="future_workload_title">Charge de travail futur (tâches à venir)</string>
+    <string name="future_workload_count">%d tâches en attente</string>
 </resources>

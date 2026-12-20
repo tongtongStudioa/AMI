@@ -72,6 +72,15 @@ class EditGoalFragment : Fragment(R.layout.fragment_add_edit_goal) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true).apply {
+            interpolator = AccelerateDecelerateInterpolator()
+            duration = resources.getInteger(R.integer.middle_duration).toLong()
+        }
+        returnTransition = MaterialSharedAxis(MaterialSharedAxis.X, false).apply {
+            interpolator = AccelerateDecelerateInterpolator()
+            duration = resources.getInteger(R.integer.middle_duration).toLong()
+        }
+
         // Initialize the permission launcher
         requestPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -95,12 +104,6 @@ class EditGoalFragment : Fragment(R.layout.fragment_add_edit_goal) {
         }
 
         setUpToolbar()
-
-        // Transition d'entrée avec MaterialSharedAxis
-        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true).apply {
-            interpolator = AccelerateDecelerateInterpolator()
-            duration = resources.getInteger(R.integer.middle_duration).toLong()
-        }
 
         binding.apply {
 

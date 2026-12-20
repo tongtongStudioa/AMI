@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -26,16 +27,17 @@ class ViewPagerTrackingAndStatsFragment : Fragment(R.layout.fragment_view_pager)
     lateinit var binding: FragmentViewPagerBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        sharedElementEnterTransition = MaterialContainerTransform().apply {
-            duration = resources.getInteger(R.integer.long_duration).toLong()
-            scrimColor = Color.TRANSPARENT
-        }
-        sharedElementReturnTransition =  MaterialContainerTransform().apply {
-            duration = resources.getInteger(R.integer.long_duration).toLong()
-            scrimColor = Color.TRANSPARENT
-        }
-
         super.onCreate(savedInstanceState)
+        sharedElementEnterTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = resources.getInteger(R.integer.long_duration).toLong()
+            scrimColor = Color.TRANSPARENT
+        }
+        sharedElementReturnTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = resources.getInteger(R.integer.long_duration).toLong()
+            scrimColor = Color.TRANSPARENT
+        }
     }
 
     override fun onCreateView(
@@ -58,17 +60,7 @@ class ViewPagerTrackingAndStatsFragment : Fragment(R.layout.fragment_view_pager)
         }
 
         postponeEnterTransition()
-        binding.viewPager2.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                if (position == 0) {
-                    val childFragment =
-                        childFragmentManager.findFragmentByTag("f0") as? TaskDetailsFragment
-                    childFragment?.let {
-                        startPostponedEnterTransition()
-                    }
-                }
-            }
-        })
+        view.doOnPreDraw { startPostponedEnterTransition() }
 
         TabLayoutMediator(
             binding.tabLayout, binding.viewPager2

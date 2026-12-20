@@ -45,4 +45,9 @@ interface RecurrenceInfoDao {
             "WHERE recurrence_id = :taskRecurrenceId"
     )
     suspend fun getTaskRecurrenceWithDays(taskRecurrenceId: Long): TaskRecurrenceWithDays
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRecurrenceInfos(recurrenceInfos: List<TaskRecurrence>)
+
+    @Query("SELECT * FROM task_recurrence_table")
+    suspend fun getAllTasksRecurrencesInfos(): List<TaskRecurrence>
 }

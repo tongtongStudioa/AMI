@@ -15,9 +15,7 @@ class WorkSessionsAdapter(val listener: WorkSessionListener) :
     private val workSessionList = mutableListOf<WorkSession>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder<WorkSession> {
-        val context = parent.context
-        LayoutInflater.from(context).inflate(R.layout.item_work_session, parent, false)
-        val binding = ItemWorkSessionBinding.inflate(LayoutInflater.from(context), parent, false)
+        val binding = ItemWorkSessionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return WorkSessionViewHolder(binding)
     }
 

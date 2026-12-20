@@ -32,4 +32,19 @@ class GoalDetailsViewModel @Inject constructor(
     fun deleteIntermediateAssessment(attribute: Assessment) = viewModelScope.launch {
         repository.deleteAssessment(attribute)
     }
+
+    fun addIntermediateAssessment(score: Float, title: String = "Progrès direct") = viewModelScope.launch {
+        goal?.let { parentGoal ->
+            val assessment = Assessment(
+                parentAssessmentId = parentGoal.id,
+                title = title,
+                targetGoal = parentGoal.targetGoal,
+                unit = parentGoal.unit,
+                type = parentGoal.type,
+                dueDate = System.currentTimeMillis(),
+                score = score
+            )
+            repository.insertAssessment(assessment)
+        }
+    }
 }

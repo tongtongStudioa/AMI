@@ -311,4 +311,16 @@
     <string name="btn_save_database">Save database in local</string>
     <string name="btn_import_database">Import data</string>
     <string name="btn_delete_data">Delete your data</string>
+    <string name="appearance_and_theme">Appearance &amp; Theme</string>
+    <string name="display_mode">Display Mode</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light mode</string>
+    <string name="theme_dark">Dark mode</string>
+    <string name="color_theme_title">Color Theme</string>
+    <string name="color_blue">Classic Blue</string>
+    <string name="color_emerald">Emerald Green</string>
+    <string name="color_purple">Purple / Violet</string>
+    <string name="nb_tasks_created">Created: %d</string>
+    <string name="future_workload_title">Future workload (upcoming tasks)</string>
+    <string name="future_workload_count">%d tasks pending</string>
 </resources>

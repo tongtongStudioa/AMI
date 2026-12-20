@@ -12,9 +12,7 @@ class GoalsAdapter(private val context: Context, private val listener: GoalsList
     BaseAdapter<Assessment>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder<Assessment> {
-        val context = parent.context
-        LayoutInflater.from(context).inflate(R.layout.item_goal, parent, false)
-        val binding = ItemGoalBinding.inflate(LayoutInflater.from(context), parent, false)
+        val binding = ItemGoalBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return GoalViewHolder(binding)
     }
 
@@ -44,5 +42,9 @@ class GoalsAdapter(private val context: Context, private val listener: GoalsList
 
     fun getGoalsList(): List<Assessment> {
         return elementsList
+    }
+
+    override fun areItemsTheSame(oldItem: Assessment, newItem: Assessment): Boolean {
+        return oldItem.id == newItem.id
     }
 }

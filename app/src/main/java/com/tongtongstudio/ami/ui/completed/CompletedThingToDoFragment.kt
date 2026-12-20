@@ -56,7 +56,7 @@ class CompletedThingToDoFragment : Fragment(R.layout.fragment_main),
         }
 
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 sharedViewModel.mainEvent.collect { event ->
                     when (event) {
                         is MainViewModel.SharedEvent.ShowUndoDeleteTaskMessage -> {

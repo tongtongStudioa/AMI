@@ -17,15 +17,15 @@ android {
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/db_schemas".toString())
     }
-    compileSdk 36
+    compileSdk 37
 
 
     defaultConfig {
         applicationId "com.tongtongstudio.ami"
         minSdkVersion 23
-        targetSdk 35
-        versionCode 17
-        versionName '1.2.2'
+        targetSdk 36
+        versionCode 18
+        versionName '1.2.6'
         multiDexEnabled true
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
@@ -63,11 +63,11 @@ android {
 dependencies {
 
     // Gson pour la sérialisation JSON
-    implementation 'com.google.code.gson:gson:2.14.0'
+    implementation 'com.google.code.gson:gson:2.15.0'
 
     // Tutorial guide
     implementation 'uk.co.samuelwall:material-tap-target-prompt:3.3.2'
-    implementation 'androidx.databinding:databinding-adapters:9.2.1'
+    implementation 'androidx.databinding:databinding-adapters:9.5.3'
     implementation 'androidx.media3:media3-common-ktx:1.10.1'
     implementation 'androidx.preference:preference-ktx:1.2.1'
     implementation 'androidx.work:work-testing:2.11.2'

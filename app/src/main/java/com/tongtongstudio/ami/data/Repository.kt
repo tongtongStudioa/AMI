@@ -22,6 +22,7 @@ import com.tongtongstudio.ami.data.datatables.TaskRecurrenceWithDays
 import com.tongtongstudio.ami.data.datatables.ThingToDo
 import com.tongtongstudio.ami.data.datatables.ThingToDoDetails
 import com.tongtongstudio.ami.data.datatables.TimeWorkedDistribution
+import com.tongtongstudio.ami.data.datatables.PriorityDistribution
 import com.tongtongstudio.ami.data.datatables.TtdAchieved
 import com.tongtongstudio.ami.data.datatables.TtdStreakInfo
 import com.tongtongstudio.ami.data.datatables.Type
@@ -234,18 +235,48 @@ class Repository @Inject constructor(
         else taskDao.getUpcomingTasksCount(endDate)
     }
 
-    suspend fun getTasksAchievementRate(categoryId: Long? = null): Float {
-        return if (categoryId != null) taskDao.getAchievementRateByCategory(categoryId) else taskDao.getAchievementRate()
+    suspend fun getTasksAchievementRate(
+        categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
+    ): Float {
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getAchievementRateByCategoryAndPeriod(categoryId, startDate, endDate) ?: 0f
+            else taskDao.getAchievementRateByPeriod(startDate, endDate) ?: 0f
+        } else {
+            if (categoryId != null) taskDao.getAchievementRateByCategory(categoryId) else taskDao.getAchievementRate()
+        }
     }
 
-    suspend fun getProjectsAchievementRate(categoryId: Long? = null): Float {
-        return if (categoryId != null) taskDao.getProjectsAchievementRateByCategory(categoryId) else taskDao.getProjectsAchievementRate()
+    suspend fun getProjectsAchievementRate(
+        categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
+    ): Float {
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getProjectsAchievementRateByCategory(categoryId, startDate, endDate) ?: 0f
+            else taskDao.getProjectsAchievementRate(startDate, endDate) ?: 0f
+        } else {
+            if (categoryId != null) taskDao.getProjectsAchievementRateByCategory(categoryId) else taskDao.getProjectsAchievementRate()
+        }
     }
 
-    suspend fun getCompletedProjectsCount(categoryId: Long? = null): Int {
-        return if (categoryId != null)
-            taskDao.getCategoryCompletedProjectsCount(categoryId)
-        else taskDao.getCompletedProjectsCount()
+    suspend fun getCompletedProjectsCount(
+        categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
+    ): Int {
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getCategoryCompletedProjectsCount(categoryId, startDate, endDate)
+            else taskDao.getCompletedProjectsCount(startDate, endDate)
+        } else {
+            if (categoryId != null)
+                taskDao.getCategoryCompletedProjectsCount(categoryId)
+            else taskDao.getCompletedProjectsCount()
+        }
     }
 
     suspend fun getCompletedProjectsCountByPeriod(
@@ -258,9 +289,46 @@ class Repository @Inject constructor(
         else taskDao.getCompletedTasksByPeriod(startDate, endDate)
     }
 
+    suspend fun getCompletedTasksCount(categoryId: Long? = null, startDate: Long? = null, endDate: Long? = null): Int {
+        return when {
+            startDate != null && endDate != null -> {
+                if (categoryId != null)
+                    taskDao.getCompletedTasksCount(categoryId,startDate,endDate)
+                else taskDao.getCompletedTasksCount(startDate,endDate)
+            }
+            categoryId != null -> taskDao.getCompletedTasksCount(categoryId)
+            else -> taskDao.getCompletedTasksCount()
+        }
+    }
 
-    suspend fun getCompletedTasksCount(categoryId: Long? = null): Int {
-        return if (categoryId != null) taskDao.getCompletedTasksCount(categoryId) else taskDao.getCompletedTasksCount()
+    suspend fun getCreatedTasksCount(categoryId: Long? = null, startDate: Long? = null, endDate: Long? = null): Int {
+        return when {
+            startDate != null && endDate != null -> {
+                if (categoryId != null)
+                    taskDao.getCreatedTasksCount(categoryId, startDate, endDate)
+                else
+                    taskDao.getCreatedTasksCount(startDate, endDate)
+            }
+            categoryId != null -> taskDao.getCreatedTasksCount(categoryId)
+            else -> taskDao.getCreatedTasksCount()
+        }
+    }
+
+    suspend fun getPriorityDistribution(categoryId: Long? = null, startDate: Long? = null, endDate: Long? = null): PriorityDistribution {
+        return when {
+            startDate != null && endDate != null -> {
+                if (categoryId != null)
+                    taskDao.getPriorityDistribution(categoryId, startDate, endDate)
+                else
+                    taskDao.getPriorityDistribution(startDate, endDate)
+            }
+            categoryId != null -> taskDao.getPriorityDistribution(categoryId)
+            else -> taskDao.getPriorityDistribution()
+        }
+    }
+
+    suspend fun getFutureWorkloadCount(): Int {
+        return taskDao.getFutureWorkloadCount(System.currentTimeMillis())
     }
 
     suspend fun getCompletedTasksCountByPeriod(
@@ -275,10 +343,20 @@ class Repository @Inject constructor(
         ) else taskDao.getCompletedTasksByPeriod(startDate, endDate)
     }
 
-    suspend fun getTimeWorkedGrouped(categoryId: Long? = null): List<TimeWorkedDistribution> {
-        return if (categoryId != null)
-            getTimeWorkedByTask(categoryId)
-        else getTimeWorkedByCategory()
+    suspend fun getTimeWorkedGrouped(
+        categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
+    ): List<TimeWorkedDistribution> {
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getTimeWorkedPerTask(categoryId, startDate, endDate)
+            else taskDao.getTimeWorkedPerCategory(startDate, endDate)
+        } else {
+            if (categoryId != null)
+                getTimeWorkedByTask(categoryId)
+            else getTimeWorkedByCategory()
+        }
     }
 
     private suspend fun getTimeWorkedByCategory(): List<TimeWorkedDistribution> {
@@ -291,25 +369,51 @@ class Repository @Inject constructor(
 
     suspend fun getAccuracyRateEstimation(
         categoryId: Long? = null,
-        errorPercent: Float = 0.3F
+        errorPercent: Float = 0.3F,
+        startDate: Long? = null,
+        endDate: Long? = null
     ): Float {
-        return if (categoryId != null)
-            taskDao.getCategoryAccuracyRateOfEstimatedWorkTime(categoryId, errorPercent)
-        else taskDao.getAccuracyRateOfEstimatedWorkTime(errorPercent)
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getCategoryAccuracyRateOfEstimatedWorkTimeByPeriodSingle(categoryId, startDate, endDate, errorPercent) ?: 0f
+            else taskDao.getAccuracyRateOfEstimatedWorkTimeByPeriodSingle(startDate, endDate, errorPercent) ?: 0f
+        } else {
+            if (categoryId != null)
+                taskDao.getCategoryAccuracyRateOfEstimatedWorkTime(categoryId, errorPercent)
+            else taskDao.getAccuracyRateOfEstimatedWorkTime(errorPercent)
+        }
     }
 
     suspend fun getOnTimeCompletionRate(
         categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
     ): Float? {
-        return if (categoryId != null)
-            taskDao.getOnTimeCompletionCategoryTasksRate(categoryId)
-        else taskDao.getOnTimeCompletionTasksRate()
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getOnTimeCompletionTasksRateByCategoryAndPeriodSingle(categoryId, startDate, endDate)
+            else taskDao.getOnTimeCompletionTasksRateByPeriodSingle(startDate, endDate)
+        } else {
+            if (categoryId != null)
+                taskDao.getOnTimeCompletionCategoryTasksRate(categoryId)
+            else taskDao.getOnTimeCompletionTasksRate()
+        }
     }
 
-    suspend fun getTimeWorked(categoryId: Long? = null): Long {
-        return if (categoryId != null)
-            taskDao.getTotalTimeWorked(categoryId)
-        else taskDao.getTotalTimeWorked()
+    suspend fun getTimeWorked(
+        categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
+    ): Long {
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getTotalTimeWorked(categoryId, startDate, endDate) ?: 0L
+            else taskDao.getTotalTimeWorked(startDate, endDate) ?: 0L
+        } else {
+            if (categoryId != null)
+                taskDao.getTotalTimeWorked(categoryId)
+            else taskDao.getTotalTimeWorked()
+        }
     }
 
     suspend fun getMaxStreak(categoryId: Long? = null): TtdStreakInfo {
@@ -324,10 +428,20 @@ class Repository @Inject constructor(
         else taskDao.getTaskCurrentMaxStreak()
     }
 
-    suspend fun getHabitCompletionRate(categoryId: Long? = null): Float {
-        return if (categoryId != null)
-            taskDao.getCategoryHabitCompletionRate(categoryId)
-        else taskDao.getHabitCompletionRate()
+    suspend fun getHabitCompletionRate(
+        categoryId: Long? = null,
+        startDate: Long? = null,
+        endDate: Long? = null
+    ): Float {
+        return if (startDate != null && endDate != null) {
+            if (categoryId != null)
+                taskDao.getCategoryHabitCompletionRate(categoryId, startDate, endDate) ?: 0f
+            else taskDao.getHabitCompletionRate(startDate, endDate) ?: 0f
+        } else {
+            if (categoryId != null)
+                taskDao.getCategoryHabitCompletionRate(categoryId)
+            else taskDao.getHabitCompletionRate()
+        }
     }
 
     fun getTaskTimeWorked(taskId: Long?): Flow<Long> {

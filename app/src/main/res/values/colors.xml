@@ -1,92 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- self color -->
-    <!--<color name="beautiful_green">#006d34</color>
-    <color name="orange">#FF621A</color>
-    <color name="orange_light">#FF9155</color>
-    <color name="gun_metal">#2C3137</color>
-    <color name="tuna">#303B49</color>
-    <color name="boulder">#767676</color>
-    <color name="dove_grey">#6E6B69</color>
-    <color name="iron">#D8D8D8</color>
-    <color name="red">#F11313</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="french_blue">#3083E4</color>
-    <color name="link_water">#D6E6FA</color>
-    <color name="snowy_mint">#DAFFD3</color>-->
-
-
-    <!-- material theme builder -->
-    <color name="seed">#3083E4</color>
-    <color name="md_theme_light_primary">#005EB2</color>
+    <!-- material theme builder - Reassuring & Energizing Professional Blue Palette -->
+    <color name="seed">#2563EB</color>
+    <color name="md_theme_light_primary">#1D4ED8</color>
     <color name="md_theme_light_onPrimary">#FFFFFF</color>
-    <color name="md_theme_light_primaryContainer">#D5E3FF</color>
-    <color name="md_theme_light_onPrimaryContainer">#001B3B</color>
-    <color name="md_theme_light_secondary">#6F5D00</color>
+    <color name="md_theme_light_primaryContainer">#DBEAFE</color>
+    <color name="md_theme_light_onPrimaryContainer">#1E3A8A</color>
+
+    <!-- Emerald Theme Colors (Light) -->
+    <color name="emerald_primary">#047857</color>
+    <color name="emerald_onPrimary">#FFFFFF</color>
+    <color name="emerald_primaryContainer">#D1FAE5</color>
+    <color name="emerald_onPrimaryContainer">#065F46</color>
+
+    <!-- Purple Theme Colors (Light) -->
+    <color name="purple_primary">#6D28D9</color>
+    <color name="purple_onPrimary">#FFFFFF</color>
+    <color name="purple_primaryContainer">#EDE9FE</color>
+    <color name="purple_onPrimaryContainer">#4C1D95</color>
+    <color name="md_theme_light_secondary">#0284C7</color>
     <color name="md_theme_light_onSecondary">#FFFFFF</color>
-    <color name="md_theme_light_secondaryContainer">#FFE262</color>
-    <color name="md_theme_light_onSecondaryContainer">#221B00</color>
-    <color name="md_theme_light_tertiary">#006D3D</color>
+    <color name="md_theme_light_secondaryContainer">#E0F2FE</color>
+    <color name="md_theme_light_onSecondaryContainer">#0369A1</color>
+    <color name="md_theme_light_tertiary">#0D9488</color>
     <color name="md_theme_light_onTertiary">#FFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#5CFFA3</color>
-    <color name="md_theme_light_onTertiaryContainer">#00210F</color>
+    <color name="md_theme_light_tertiaryContainer">#CCFBF1</color>
+    <color name="md_theme_light_onTertiaryContainer">#115E59</color>
     <color name="md_theme_light_error">#BA1A1A</color>
     <color name="md_theme_light_errorContainer">#FFDAD6</color>
     <color name="md_theme_light_onError">#FFFFFF</color>
     <color name="md_theme_light_onErrorContainer">#410002</color>
-    <color name="md_theme_light_background">#F8FDFF</color>
-    <color name="md_theme_light_onBackground">#001F25</color>
-    <color name="md_theme_light_surface">#F8FDFF</color>
-    <color name="md_theme_light_onSurface">#001F25</color>
-    <color name="md_theme_light_surfaceVariant">#E0E2EC</color>
-    <color name="md_theme_light_onSurfaceVariant">#43474E</color>
-    <color name="md_theme_light_outline">#74777F</color>
-    <color name="md_theme_light_inverseOnSurface">#D6F6FF</color>
-    <color name="md_theme_light_inverseSurface">#00363F</color>
-    <color name="md_theme_light_inversePrimary">#A7C8FF</color>
+    <color name="md_theme_light_background">#F8FAFC</color>
+    <color name="md_theme_light_onBackground">#0F172A</color>
+    <color name="md_theme_light_surface">#F8FAFC</color>
+    <color name="md_theme_light_onSurface">#0F172A</color>
+    <color name="md_theme_light_surfaceVariant">#E2E8F0</color>
+    <color name="md_theme_light_onSurfaceVariant">#475569</color>
+    <color name="md_theme_light_outline">#64748B</color>
+    <color name="md_theme_light_inverseOnSurface">#F1F5F9</color>
+    <color name="md_theme_light_inverseSurface">#1E293B</color>
+    <color name="md_theme_light_inversePrimary">#60A5FA</color>
     <color name="md_theme_light_shadow">#000000</color>
-    <color name="md_theme_light_surfaceTint">#005EB2</color>
-    <color name="md_theme_light_outlineVariant">#C4C6CF</color>
+    <color name="md_theme_light_surfaceTint">#2563EB</color>
+    <color name="md_theme_light_outlineVariant">#CBD5E1</color>
     <color name="md_theme_light_scrim">#000000</color>
-    <color name="md_theme_dark_primary">#A7C8FF</color>
-    <color name="md_theme_dark_onPrimary">#003060</color>
-    <color name="md_theme_dark_primaryContainer">#004788</color>
-    <color name="md_theme_dark_onPrimaryContainer">#D5E3FF</color>
-    <color name="md_theme_dark_secondary">#E6C50F</color>
-    <color name="md_theme_dark_onSecondary">#3A3000</color>
-    <color name="md_theme_dark_secondaryContainer">#534600</color>
-    <color name="md_theme_dark_onSecondaryContainer">#FFE262</color>
-    <color name="md_theme_dark_tertiary">#35E189</color>
-    <color name="md_theme_dark_onTertiary">#00391D</color>
-    <color name="md_theme_dark_tertiaryContainer">#00522C</color>
-    <color name="md_theme_dark_onTertiaryContainer">#5CFFA3</color>
+
+    <color name="md_theme_dark_primary">#60A5FA</color>
+    <color name="md_theme_dark_onPrimary">#1E3A8A</color>
+    <color name="md_theme_dark_primaryContainer">#1D4ED8</color>
+    <color name="md_theme_dark_onPrimaryContainer">#DBEAFE</color>
+    <color name="md_theme_dark_secondary">#38BDF8</color>
+    <color name="md_theme_dark_onSecondary">#0369A1</color>
+    <color name="md_theme_dark_secondaryContainer">#0284C7</color>
+    <color name="md_theme_dark_onSecondaryContainer">#E0F2FE</color>
+    <color name="md_theme_dark_tertiary">#2DD4BF</color>
+    <color name="md_theme_dark_onTertiary">#115E59</color>
+    <color name="md_theme_dark_tertiaryContainer">#0D9488</color>
+    <color name="md_theme_dark_onTertiaryContainer">#CCFBF1</color>
     <color name="md_theme_dark_error">#FFB4AB</color>
     <color name="md_theme_dark_errorContainer">#93000A</color>
     <color name="md_theme_dark_onError">#690005</color>
     <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
-    <color name="md_theme_dark_background">#001F25</color>
-    <color name="md_theme_dark_onBackground">#A6EEFF</color>
-    <color name="md_theme_dark_surface">#001F25</color>
-    <color name="md_theme_dark_onSurface">#A6EEFF</color>
-    <color name="md_theme_dark_surfaceVariant">#43474E</color>
-    <color name="md_theme_dark_onSurfaceVariant">#C4C6CF</color>
-    <color name="md_theme_dark_outline">#8E9199</color>
-    <color name="md_theme_dark_inverseOnSurface">#001F25</color>
-    <color name="md_theme_dark_inverseSurface">#A6EEFF</color>
-    <color name="md_theme_dark_inversePrimary">#005EB2</color>
+    <color name="md_theme_dark_background">#0F172A</color>
+    <color name="md_theme_dark_onBackground">#F1F5F9</color>
+    <color name="md_theme_dark_surface">#0F172A</color>
+    <color name="md_theme_dark_onSurface">#F1F5F9</color>
+    <color name="md_theme_dark_surfaceVariant">#334155</color>
+    <color name="md_theme_dark_onSurfaceVariant">#94A3B8</color>
+    <color name="md_theme_dark_outline">#64748B</color>
+    <color name="md_theme_dark_inverseOnSurface">#0F172A</color>
+    <color name="md_theme_dark_inverseSurface">#F1F5F9</color>
+    <color name="md_theme_dark_inversePrimary">#2563EB</color>
     <color name="md_theme_dark_shadow">#000000</color>
-    <color name="md_theme_dark_surfaceTint">#A7C8FF</color>
-    <color name="md_theme_dark_outlineVariant">#43474E</color>
+    <color name="md_theme_dark_surfaceTint">#60A5FA</color>
+    <color name="md_theme_dark_outlineVariant">#334155</color>
     <color name="md_theme_dark_scrim">#000000</color>
 
     <!-- Pie chart colors -->
-    <color name="pie_chart_text_color">#001F25</color>
-    <color name="pie_chart_color_1">#35E189</color>
-    <color name="pie_chart_color_2">#A6EEFF</color>
-    <color name="pie_chart_color_3">#534600</color>
-    <color name="pie_chart_color_4">#FFE262</color>
-    <color name="pie_chart_color_5">#00363F</color>
-    <color name="pie_chart_color_6">#00522C</color>
-    <color name="pie_chart_color_7">#5CFFA3</color>
+    <color name="pie_chart_text_color">#0F172A</color>
+    <color name="pie_chart_color_1">#2563EB</color>
+    <color name="pie_chart_color_2">#0EA5E9</color>
+    <color name="pie_chart_color_3">#10B981</color>
+    <color name="pie_chart_color_4">#6366F1</color>
+    <color name="pie_chart_color_5">#8B5CF6</color>
+    <color name="pie_chart_color_6">#3B82F6</color>
+    <color name="pie_chart_color_7">#14B8A6</color>
 
 </resources>

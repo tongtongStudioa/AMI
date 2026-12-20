@@ -51,7 +51,7 @@ class TimePickerDialogFragment(val title: String) : DialogFragment() {
         val values = (0..59).step(5).toList()
         binding.apply {
             hoursPicker.minValue = 0
-            hoursPicker.maxValue = 25
+            hoursPicker.maxValue = 999
             minutesPicker.minValue = 0
             minutesPicker.maxValue = 11
             minutesPicker.displayedValues = values.map { it.toString() }.toTypedArray()

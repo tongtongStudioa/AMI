@@ -11,6 +11,7 @@ import androidx.room.Update
 import com.tongtongstudio.ami.data.SortOrder
 import com.tongtongstudio.ami.data.datatables.CountSinceLastCompletion
 import com.tongtongstudio.ami.data.datatables.IndicatorRateByPeriod
+import com.tongtongstudio.ami.data.datatables.PriorityDistribution
 import com.tongtongstudio.ami.data.datatables.Task
 import com.tongtongstudio.ami.data.datatables.TaskRecurrenceWithDays
 import com.tongtongstudio.ami.data.datatables.TaskRelations
@@ -205,13 +206,27 @@ interface TaskDao {
     )
     suspend fun getCompletedTasksCount(): Int
 
-
+    @Query("SELECT COUNT(task_id) FROM task_table t " +
+            "LEFT JOIN LatestCompletionView AS c ON t.task_id = c.parent_task_id " +
+            "LEFT JOIN task_recurrence_table AS rt ON (t.task_recurrence_id = rt.recurrence_id AND NOT rt.is_active) " +
+            "WHERE (is_completed OR (task_recurrence_id IS NOT NULL AND NOT is_active AND is_completed)) " +
+            "AND c.last_completion_date BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getCompletedTasksCount(startDate: Long, endDate: Long): Int
     @Query(
                 "SELECT COUNT(*) FROM task_table t " +
                 "LEFT JOIN LatestCompletionView c ON t.task_id = c.parent_task_id " +
                 "WHERE is_completed AND category_id = :categoryId "
     )
     suspend fun getCompletedTasksCount(categoryId: Long): Int
+
+    @Query(
+        "SELECT COUNT(*) FROM task_table t " +
+                "LEFT JOIN LatestCompletionView c ON t.task_id = c.parent_task_id " +
+                "WHERE is_completed AND category_id = :categoryId " +
+                "AND c.last_completion_date BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getCompletedTasksCount(categoryId: Long, startDate: Long, endDate: Long): Int
 
     @Query(
         "SELECT COUNT(*) FROM task_table t " +
@@ -225,9 +240,25 @@ interface TaskDao {
         "SELECT COUNT(*) FROM task_table t " +
                 "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
                 "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
+                "WHERE t.parent_task_id IS NULL AND isCompleted AND nature = 'PROJECT' AND c.completionDate BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getCompletedProjectsCount(startDate: Long, endDate: Long): Int
+
+    @Query(
+        "SELECT COUNT(*) FROM task_table t " +
+                "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
+                "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
                 "WHERE t.parent_task_id IS NULL AND isCompleted AND nature = 'PROJECT' AND category_id = :categoryId "
     )
     suspend fun getCategoryCompletedProjectsCount(categoryId: Long): Int
+
+    @Query(
+        "SELECT COUNT(*) FROM task_table t " +
+                "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
+                "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
+                "WHERE t.parent_task_id IS NULL AND isCompleted AND nature = 'PROJECT' AND category_id = :categoryId AND c.completionDate BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getCategoryCompletedProjectsCount(categoryId: Long, startDate: Long, endDate: Long): Int
 
     @Transaction
     @Query(
@@ -257,12 +288,28 @@ interface TaskDao {
     suspend fun getAchievementRate(): Float
 
     @Query(
+        "SELECT round(1.0 * COUNT(CASE WHEN is_completed THEN 1 END) / COUNT(*) * 100,1) FROM task_table t " +
+                "LEFT JOIN LatestCompletionView AS lc ON t.task_id = lc.parent_task_id " +
+                "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
+                "WHERE (NOT rt.is_active OR rt.is_active IS NULL) AND lc.last_completion_date BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getAchievementRateByPeriod(startDate: Long, endDate: Long): Float?
+
+    @Query(
         "SELECT round(1.0 * COUNT(CASE WHEN isCompleted THEN 1 END) / COUNT(*) * 100,1)  FROM task_table t " +
                 "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
                 "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
                 "WHERE category_id = :categoryId"
     )
     suspend fun getAchievementRateByCategory(categoryId: Long): Float
+
+    @Query(
+        "SELECT round(1.0 * COUNT(CASE WHEN isCompleted THEN 1 END) / COUNT(*) * 100,1) FROM task_table t " +
+                "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
+                "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
+                "WHERE category_id = :categoryId AND c.completionDate BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getAchievementRateByCategoryAndPeriod(categoryId: Long, startDate: Long, endDate: Long): Float?
 
     @Query(
         "SELECT round(100.0 * COUNT(CASE WHEN isCompleted THEN 1 END) / COUNT(*),1) " +
@@ -274,6 +321,15 @@ interface TaskDao {
     suspend fun getProjectsAchievementRate(): Float
 
     @Query(
+        "SELECT round(100.0 * COUNT(CASE WHEN isCompleted THEN 1 END) / COUNT(*),1) " +
+                "FROM task_table t " +
+                "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
+                "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
+                "WHERE t.parent_task_id IS NULL AND nature = 'PROJECT' AND c.completionDate BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getProjectsAchievementRate(startDate: Long, endDate: Long): Float?
+
+    @Query(
         "SELECT round(CASE WHEN COUNT(*) != 0 THEN 100.0 * COUNT(isCompleted) / COUNT(*) END,1)  " +
                 "FROM task_table t " +
                 "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
@@ -281,6 +337,15 @@ interface TaskDao {
                 "WHERE t.parent_task_id IS NULL AND isCompleted AND nature = 'PROJECT' AND category_id = :categoryId"
     )
     suspend fun getProjectsAchievementRateByCategory(categoryId: Long): Float
+
+    @Query(
+        "SELECT round(CASE WHEN COUNT(*) != 0 THEN 100.0 * COUNT(isCompleted) / COUNT(*) END,1)  " +
+                "FROM task_table t " +
+                "LEFT JOIN task_completion_table AS c ON t.task_id = c.parent_task_id " +
+                "LEFT JOIN task_recurrence_table AS rt ON t.task_recurrence_id = rt.recurrence_id " +
+                "WHERE t.parent_task_id IS NULL AND isCompleted AND nature = 'PROJECT' AND category_id = :categoryId AND c.completionDate BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getProjectsAchievementRateByCategory(categoryId: Long, startDate: Long, endDate: Long): Float?
 
     // TODO: remove "/86400000" with readable expression
     /**
@@ -329,9 +394,23 @@ interface TaskDao {
     @Query(
         "SELECT SUM(duration) FROM task_table t " +
                 "LEFT JOIN worksession AS ws ON t.task_id = ws.parentTaskId " +
+                "WHERE nature != 'PROJECT' AND ws.date BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getTotalTimeWorked(startDate: Long, endDate: Long): Long?
+
+    @Query(
+        "SELECT SUM(duration) FROM task_table t " +
+                "LEFT JOIN worksession AS ws ON t.task_id = ws.parentTaskId " +
                 "WHERE category_id = :categoryId AND nature != 'PROJECT'"
     )
     suspend fun getTotalTimeWorked(categoryId: Long): Long
+
+    @Query(
+        "SELECT SUM(duration) FROM task_table t " +
+                "LEFT JOIN worksession AS ws ON t.task_id = ws.parentTaskId " +
+                "WHERE category_id = :categoryId AND nature != 'PROJECT' AND ws.date BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getTotalTimeWorked(categoryId: Long, startDate: Long, endDate: Long): Long?
 
     @Query(
         "SELECT title, SUM(duration) as totalTimeWorked FROM task_table t " +
@@ -340,6 +419,14 @@ interface TaskDao {
                 "GROUP BY t.task_id"
     )
     suspend fun getTimeWorkedPerTask(categoryId: Long): List<TimeWorkedDistribution>
+
+    @Query(
+        "SELECT title, SUM(duration) as totalTimeWorked FROM task_table t " +
+                "LEFT JOIN worksession AS ws ON t.task_id = ws.parentTaskId " +
+                "WHERE category_id = :categoryId AND nature != 'PROJECT' AND ws.date BETWEEN :startDate AND :endDate " +
+                "GROUP BY t.task_id"
+    )
+    suspend fun getTimeWorkedPerTask(categoryId: Long, startDate: Long, endDate: Long): List<TimeWorkedDistribution>
 
     /**
      * To retrieve sum time worked by tasks grouped by category (even if tasks haven't a category).
@@ -353,6 +440,16 @@ interface TaskDao {
                 "GROUP BY t.category_id"
     )
     suspend fun getTimeWorkedPerCategory(): List<TimeWorkedDistribution>
+
+    @Query(
+        "SELECT category_title as title, SUM(duration) as totalTimeWorked " +
+                "FROM task_table t " +
+                "LEFT JOIN category c ON t.category_id = c.category_id " +
+                "LEFT JOIN worksession AS ws ON t.task_id = ws.parentTaskId " +
+                "WHERE nature != 'PROJECT' AND ws.date BETWEEN :startDate AND :endDate " +
+                "GROUP BY t.category_id"
+    )
+    suspend fun getTimeWorkedPerCategory(startDate: Long, endDate: Long): List<TimeWorkedDistribution>
 
     /**
      * Get accuracy rate of estimated work time for all tasks completed.
@@ -680,15 +777,101 @@ ORDER BY period ASC
     ): List<IndicatorRateByPeriod>
 
     @Query(
+        """WITH task_work_time AS (
+    SELECT parentTaskId, SUM(duration) AS total_work_time FROM worksession GROUP BY parentTaskId
+),
+task_completion_count AS (
+    SELECT parent_task_id, COUNT(*) AS completion_count FROM task_completion_table GROUP BY parent_task_id
+),
+task_avg_work_time AS (
+    SELECT tc.parent_task_id, COALESCE(tw.total_work_time, 0) AS total_work_time, COALESCE(tc.completion_count, 1) AS completion_count, COALESCE(tw.total_work_time, 0) / COALESCE(tc.completion_count, 1) AS avg_work_time
+    FROM task_work_time tw LEFT JOIN task_completion_count tc ON tw.parentTaskId = tc.parent_task_id
+),
+last_completion AS (
+	SELECT parent_task_id, MAX(completionDate) AS last_completion_date FROM task_completion_table GROUP BY parent_task_id
+),
+accuracy_check AS (
+    SELECT tt.category_id, tt.estimatedWorkingTime, ta.avg_work_time,
+        CASE WHEN ta.avg_work_time BETWEEN tt.estimatedWorkingTime * (1- :errorPercent) AND tt.estimatedWorkingTime * (1 + :errorPercent) THEN 1 ELSE 0 END AS well_estimated,
+		lc.last_completion_date
+    FROM task_table tt LEFT JOIN task_avg_work_time ta ON tt.task_id = ta.parent_task_id LEFT JOIN last_completion lc ON lc.parent_task_id = tt.task_id
+)
+SELECT COUNT(CASE WHEN well_estimated = 1 THEN 1 END) * 100.0 / COUNT(*) AS estimation_accuracy
+FROM accuracy_check WHERE estimatedWorkingTime IS NOT NULL AND last_completion_date BETWEEN :startDate AND :endDate
+        """
+    )
+    suspend fun getAccuracyRateOfEstimatedWorkTimeByPeriodSingle(startDate: Long, endDate: Long, errorPercent: Float): Float?
+
+    @Query(
+        """WITH task_work_time AS (
+    SELECT parentTaskId, SUM(duration) AS total_work_time FROM worksession GROUP BY parentTaskId
+),
+task_completion_count AS (
+    SELECT parent_task_id, COUNT(*) AS completion_count FROM task_completion_table GROUP BY parent_task_id
+),
+task_avg_work_time AS (
+    SELECT tc.parent_task_id, COALESCE(tw.total_work_time, 0) AS total_work_time, COALESCE(tc.completion_count, 1) AS completion_count, COALESCE(tw.total_work_time, 0) / COALESCE(tc.completion_count, 1) AS avg_work_time
+    FROM task_work_time tw LEFT JOIN task_completion_count tc ON tw.parentTaskId = tc.parent_task_id
+),
+last_completion AS (
+	SELECT parent_task_id, MAX(completionDate) AS last_completion_date FROM task_completion_table GROUP BY parent_task_id
+),
+accuracy_check AS (
+    SELECT tt.category_id, tt.estimatedWorkingTime, ta.avg_work_time,
+        CASE WHEN ta.avg_work_time BETWEEN tt.estimatedWorkingTime * (1- :errorPercent) AND tt.estimatedWorkingTime * (1 + :errorPercent) THEN 1 ELSE 0 END AS well_estimated,
+		lc.last_completion_date
+    FROM task_table tt LEFT JOIN task_avg_work_time ta ON tt.task_id = ta.parent_task_id LEFT JOIN last_completion lc ON lc.parent_task_id = tt.task_id
+)
+SELECT COUNT(CASE WHEN well_estimated = 1 THEN 1 END) * 100.0 / COUNT(*) AS estimation_accuracy
+FROM accuracy_check WHERE estimatedWorkingTime IS NOT NULL AND category_id = :categoryId AND last_completion_date BETWEEN :startDate AND :endDate
+        """
+    )
+    suspend fun getCategoryAccuracyRateOfEstimatedWorkTimeByPeriodSingle(categoryId: Long, startDate: Long, endDate: Long, errorPercent: Float): Float?
+
+    @Query(
         """
         SELECT 
-            round(100.0 * COUNT(CASE WHEN last_completion_date <= task_due_date THEN 1 END) / COUNT(t.task_id),1) as completion_on_time_rate
+            CASE 
+                WHEN COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END) > 0 
+                THEN round(100.0 * COUNT(CASE WHEN last_completion_date <= task_due_date THEN 1 END) / COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END), 1)
+                ELSE 0.0 
+            END as completion_on_time_rate
         FROM task_table t
         LEFT JOIN LatestCompletionView AS tc ON t.task_id = tc.parent_task_id
         WHERE is_completed
         """
     )
     suspend fun getOnTimeCompletionTasksRate(): Float
+
+    @Query(
+        """
+        SELECT 
+            CASE 
+                WHEN COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END) > 0 
+                THEN round(100.0 * COUNT(CASE WHEN last_completion_date <= task_due_date THEN 1 END) / COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END), 1)
+                ELSE 0.0 
+            END as completion_on_time_rate
+        FROM task_table t
+        LEFT JOIN LatestCompletionView AS tc ON t.task_id = tc.parent_task_id
+        WHERE is_completed AND tc.last_completion_date BETWEEN :startDate AND :endDate
+        """
+    )
+    suspend fun getOnTimeCompletionTasksRateByPeriodSingle(startDate: Long, endDate: Long): Float?
+
+    @Query(
+        """
+        SELECT 
+            CASE 
+                WHEN COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END) > 0 
+                THEN round(100.0 * COUNT(CASE WHEN last_completion_date <= task_due_date THEN 1 END) / COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END), 1)
+                ELSE 0.0 
+            END as completion_on_time_rate
+        FROM task_table t
+        LEFT JOIN LatestCompletionView AS tc ON t.task_id = tc.parent_task_id
+        WHERE is_completed AND category_id = :categoryId AND tc.last_completion_date BETWEEN :startDate AND :endDate
+        """
+    )
+    suspend fun getOnTimeCompletionTasksRateByCategoryAndPeriodSingle(categoryId: Long, startDate: Long, endDate: Long): Float?
 
     // TODO: remove dividing by number and use integrate function
     /**
@@ -704,10 +887,17 @@ ORDER BY period ASC
     suspend fun getOnTimeCompletionTasksRateByPeriod(startDate: Long, endDate: Long): List<Float>
 
     @Query(
-        "SELECT round(100.0 * COUNT(CASE WHEN completionDate <= task_due_date THEN 1 END) / COUNT(*),1) " +
-                "FROM task_table t " +
-                "LEFT JOIN task_completion_table AS tc ON t.task_id = tc.parent_task_id " +
-                "WHERE isCompleted AND category_id = :categoryId"
+        """
+        SELECT 
+            CASE 
+                WHEN COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END) > 0 
+                THEN round(100.0 * COUNT(CASE WHEN completionDate <= task_due_date THEN 1 END) / COUNT(CASE WHEN task_due_date IS NOT NULL AND task_due_date > 0 THEN 1 END), 1)
+                ELSE 0.0 
+            END as completion_on_time_rate
+        FROM task_table t
+        LEFT JOIN task_completion_table AS tc ON t.task_id = tc.parent_task_id
+        WHERE isCompleted AND category_id = :categoryId
+        """
     )
     suspend fun getOnTimeCompletionCategoryTasksRate(categoryId: Long): Float?
 
@@ -957,6 +1147,26 @@ ORDER BY period ASC
     suspend fun getHabitCompletionRate(): Float
 
     @Query(
+        """
+            WITH HabitsCompletionRate as (SELECT
+                ROUND(
+                    100.0 * SUM(CASE WHEN c.isCompleted = 1 THEN 1 ELSE 0 END) / COUNT(c.completion_id), 2
+                ) AS completion_rate,
+                c.parent_task_id as task_id
+            FROM task_table t 
+            LEFT JOIN task_completion_table c ON t.task_id = c.parent_task_id 
+            LEFT JOIN task_recurrence_table tr ON t.task_recurrence_id = tr.recurrence_id 
+            WHERE tr.is_active AND task_recurrence_id IS NOT NULL AND c.completionDate BETWEEN :startDate AND :endDate
+            GROUP BY c.parent_task_id
+            ) 
+            SELECT 
+                ROUND(SUM(completion_rate) / COUNT(task_id) * 100.0,2)
+            FROM HabitsCompletionRate
+                """
+    )
+    suspend fun getHabitCompletionRate(startDate: Long, endDate: Long): Float?
+
+    @Query(
         "SELECT ROUND(100.0 * SUM(CASE WHEN c.isCompleted = 1 THEN 1 ELSE 0 END) / COUNT(t.task_id), 2) AS completion_rate " +
                 "FROM task_table t " +
                 "LEFT JOIN task_completion_table c ON t.task_id = c.parent_task_id " +
@@ -971,6 +1181,14 @@ ORDER BY period ASC
                 "WHERE category_id = :categoryId AND t.task_recurrence_id IS NOT NULL"
     )
     suspend fun getCategoryHabitCompletionRate(categoryId: Long): Float
+
+    @Query(
+        "SELECT ROUND(100.0 * SUM(CASE WHEN c.isCompleted = 1 THEN 1 ELSE 0 END) / COUNT(t.task_id), 2) AS completion_rate " +
+                "FROM task_table t " +
+                "LEFT JOIN task_completion_table c ON t.task_id = c.parent_task_id " +
+                "WHERE category_id = :categoryId AND t.task_recurrence_id IS NOT NULL AND c.completionDate BETWEEN :startDate AND :endDate"
+    )
+    suspend fun getCategoryHabitCompletionRate(categoryId: Long, startDate: Long, endDate: Long): Float?
 
     /**
      * Get task missed times from last completion for repetitive task.
@@ -1196,5 +1414,72 @@ ORDER BY period ASC
     """
     )
     suspend fun getCurrentStreakByTask(taskId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM task_table")
+    suspend fun getCreatedTasksCount(): Int
+
+    @Query("SELECT COUNT(*) FROM task_table WHERE creationDate BETWEEN :startDate AND :endDate")
+    suspend fun getCreatedTasksCount(startDate: Long, endDate: Long): Int
+
+    @Query("SELECT COUNT(*) FROM task_table WHERE category_id = :categoryId")
+    suspend fun getCreatedTasksCount(categoryId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM task_table WHERE category_id = :categoryId AND creationDate BETWEEN :startDate AND :endDate")
+    suspend fun getCreatedTasksCount(categoryId: Long, startDate: Long, endDate: Long): Int
+
+    @Query(
+        """SELECT 
+            SUM(CASE WHEN priority BETWEEN 7 AND 9 THEN 1 ELSE 0 END) as high_count,
+            SUM(CASE WHEN priority BETWEEN 4 AND 6 THEN 1 ELSE 0 END) as medium_count,
+            SUM(CASE WHEN priority BETWEEN 1 AND 3 THEN 1 ELSE 0 END) as low_count,
+            COUNT(*) as total_count
+        FROM task_table t
+        LEFT JOIN LatestCompletionView AS lc ON t.task_id = lc.parent_task_id
+        WHERE is_completed"""
+    )
+    suspend fun getPriorityDistribution(): PriorityDistribution
+
+    @Query(
+        """SELECT 
+            SUM(CASE WHEN priority BETWEEN 7 AND 9 THEN 1 ELSE 0 END) as high_count,
+            SUM(CASE WHEN priority BETWEEN 4 AND 6 THEN 1 ELSE 0 END) as medium_count,
+            SUM(CASE WHEN priority BETWEEN 1 AND 3 THEN 1 ELSE 0 END) as low_count,
+            COUNT(*) as total_count
+        FROM task_table t
+        LEFT JOIN LatestCompletionView AS lc ON t.task_id = lc.parent_task_id
+        WHERE is_completed AND lc.last_completion_date BETWEEN :startDate AND :endDate"""
+    )
+    suspend fun getPriorityDistribution(startDate: Long, endDate: Long): PriorityDistribution
+
+    @Query(
+        """SELECT 
+            SUM(CASE WHEN priority BETWEEN 7 AND 9 THEN 1 ELSE 0 END) as high_count,
+            SUM(CASE WHEN priority BETWEEN 4 AND 6 THEN 1 ELSE 0 END) as medium_count,
+            SUM(CASE WHEN priority BETWEEN 1 AND 3 THEN 1 ELSE 0 END) as low_count,
+            COUNT(*) as total_count
+        FROM task_table t
+        LEFT JOIN LatestCompletionView AS lc ON t.task_id = lc.parent_task_id
+        WHERE is_completed AND category_id = :categoryId"""
+    )
+    suspend fun getPriorityDistribution(categoryId: Long): PriorityDistribution
+
+    @Query(
+        """SELECT 
+            SUM(CASE WHEN priority BETWEEN 7 AND 9 THEN 1 ELSE 0 END) as high_count,
+            SUM(CASE WHEN priority BETWEEN 4 AND 6 THEN 1 ELSE 0 END) as medium_count,
+            SUM(CASE WHEN priority BETWEEN 1 AND 3 THEN 1 ELSE 0 END) as low_count,
+            COUNT(*) as total_count
+        FROM task_table t
+        LEFT JOIN LatestCompletionView AS lc ON t.task_id = lc.parent_task_id
+        WHERE is_completed AND category_id = :categoryId AND lc.last_completion_date BETWEEN :startDate AND :endDate"""
+    )
+    suspend fun getPriorityDistribution(categoryId: Long, startDate: Long, endDate: Long): PriorityDistribution
+
+    @Query(
+        "SELECT COUNT(*) FROM task_table t " +
+                "LEFT JOIN LatestCompletionView AS c ON t.task_id = c.parent_task_id " +
+                "WHERE (is_completed IS NULL OR is_completed == 0) AND task_due_date >= :currentTime"
+    )
+    suspend fun getFutureWorkloadCount(currentTime: Long): Int
 
 }

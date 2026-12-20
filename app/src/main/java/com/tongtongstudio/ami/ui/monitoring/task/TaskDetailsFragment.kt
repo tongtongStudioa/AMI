@@ -8,8 +8,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -22,7 +24,9 @@ import com.tongtongstudio.ami.data.datatables.Task
 import com.tongtongstudio.ami.data.datatables.Type
 import com.tongtongstudio.ami.databinding.FragmentTaskDetailsBinding
 import com.tongtongstudio.ami.timer.TrackingTimeUtility
+import androidx.fragment.app.activityViewModels
 import com.tongtongstudio.ami.ui.MainActivity
+import com.tongtongstudio.ami.ui.MainViewModel
 import com.tongtongstudio.ami.util.CalendarCustomFunction
 import com.tongtongstudio.ami.util.DateTimePicker
 import dagger.hilt.android.AndroidEntryPoint
@@ -36,11 +40,26 @@ class TaskDetailsFragment : Fragment(R.layout.fragment_task_details) {
 
     lateinit var binding: FragmentTaskDetailsBinding
     lateinit var dateTimePicker: DateTimePicker
+    private val sharedViewModel: MainViewModel by activityViewModels()
     private val viewModel: TaskDetailsAndTimeTrackerViewModel by lazy {
         if (parentFragment is ViewPagerTrackingAndStatsFragment) { // when inside view pager
             ViewModelProvider(requireParentFragment())[TaskDetailsAndTimeTrackerViewModel::class.java]
         } else {
             ViewModelProvider(this)[TaskDetailsAndTimeTrackerViewModel::class.java]
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        sharedElementEnterTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = resources.getInteger(R.integer.long_duration).toLong()
+            scrimColor = Color.TRANSPARENT
+        }
+        sharedElementReturnTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = resources.getInteger(R.integer.long_duration).toLong()
+            scrimColor = Color.TRANSPARENT
         }
     }
 
@@ -58,16 +77,11 @@ class TaskDetailsFragment : Fragment(R.layout.fragment_task_details) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        sharedElementEnterTransition = MaterialContainerTransform().apply {
-            drawingViewId = R.id.nav_host_fragment
-            duration = resources.getInteger(R.integer.long_duration).toLong()
-            scrimColor = Color.TRANSPARENT
-        }
         // Shared transition id
         ViewCompat.setTransitionName(binding.taskInfo, "shared_element_${viewModel.taskId}")
 
-        // Postpone transition until layout is ready
-        //startPostponedEnterTransition()
+        postponeEnterTransition()
+        view.doOnPreDraw { startPostponedEnterTransition() }
 
         // show or hide app bar if fragment is in unique mode
         if (parentFragment !is ViewPagerTrackingAndStatsFragment) {
@@ -107,6 +121,12 @@ class TaskDetailsFragment : Fragment(R.layout.fragment_task_details) {
             val mainTask = uiState.thingToDo?.taskRelations?.mainTask
             // task info
             taskName.text = mainTask?.title ?: ""
+            uiState.thingToDo?.let { thingToDo ->
+                checkboxTaskCompleted.isChecked = thingToDo.lastCompletionStatus == true
+                checkboxTaskCompleted.setOnClickListener {
+                    sharedViewModel.onCheckBoxChanged(thingToDo, checkboxTaskCompleted.isChecked)
+                }
+            }
             taskCategory.text = uiState.thingToDo?.taskRelations?.category?.title ?: ""
             taskNature.text = uiState.thingToDo?.getNature(requireContext())
             taskStatus.text = uiState.thingToDo?.taskRelations?.mainTask?.status ?: ""

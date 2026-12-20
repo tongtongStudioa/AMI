@@ -17,6 +17,8 @@ import javax.inject.Singleton
 enum class SortOrder { BY_NAME, BY_EISENHOWER_MATRIX, BY_2MINUTES_RULES, BY_EAT_THE_FROG, BY_CREATOR_SORT, BY_DEADLINE }
 enum class LaterFilter { TOMORROW, NEXT_WEEK, LATER }
 enum class LayoutMode { EXTENT, SIMPLIFIED }
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ColorTheme { BLUE, EMERALD, PURPLE }
 
 data class FilterPreferences(
     val sortOrder: SortOrder,
@@ -25,14 +27,18 @@ data class FilterPreferences(
     val filter: LaterFilter
 )
 
-data class LayoutPreferences(
-    val layoutMode: LayoutMode
+data class GlobalPreferences(
+    val layoutMode: LayoutMode,
+    val themeMode: ThemeMode,
+    val colorTheme: ColorTheme
 )
 
 private const val USER_PREFERENCES_NAME = "user_preferences"
 
 @Singleton
 class PreferencesManager @Inject constructor(@ApplicationContext context: Context) {
+
+    private val appContext = context
 
     private val Context.dataStore by preferencesDataStore(
         name = USER_PREFERENCES_NAME
@@ -73,7 +79,13 @@ class PreferencesManager @Inject constructor(@ApplicationContext context: Contex
             val layoutMode = LayoutMode.valueOf(
                 preferences[PreferencesKeys.LAYOUT_MODE] ?: LayoutMode.EXTENT.name
             )
-            LayoutPreferences(layoutMode)
+            val themeMode = ThemeMode.valueOf(
+                preferences[PreferencesKeys.THEME_MODE] ?: ThemeMode.SYSTEM.name
+            )
+            val colorTheme = ColorTheme.valueOf(
+                preferences[PreferencesKeys.COLOR_THEME] ?: ColorTheme.BLUE.name
+            )
+            GlobalPreferences(layoutMode, themeMode, colorTheme)
         }
 
     suspend fun updateSortOrder(sortOrder: SortOrder) {
@@ -100,6 +112,26 @@ class PreferencesManager @Inject constructor(@ApplicationContext context: Contex
         }
     }
 
+    suspend fun updateThemeMode(themeMode: ThemeMode) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.THEME_MODE] = themeMode.name
+        }
+        appContext.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putString("theme_mode", themeMode.name)
+            .apply()
+    }
+
+    suspend fun updateColorTheme(colorTheme: ColorTheme) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.COLOR_THEME] = colorTheme.name
+        }
+        appContext.getSharedPreferences("theme_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putString("color_theme", colorTheme.name)
+            .apply()
+    }
+
     suspend fun updateHideLateTasks(hideLate: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.HIDE_LATE_TASKS] = hideLate
@@ -120,5 +152,7 @@ class PreferencesManager @Inject constructor(@ApplicationContext context: Contex
         val HIDE_CATEGORY_ID = longPreferencesKey("hide_category_id")
         val FILTER = stringPreferencesKey("later_filter")
         val LAYOUT_MODE = stringPreferencesKey("layout_mode")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val COLOR_THEME = stringPreferencesKey("color_theme")
     }
 }

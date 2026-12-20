@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -29,6 +30,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialElevationScale
+import com.google.android.material.transition.MaterialFadeThrough
 import com.google.android.material.transition.MaterialSharedAxis
 import com.tongtongstudio.ami.R
 import com.tongtongstudio.ami.adapter.ThingToDoItemCallback
@@ -60,41 +62,17 @@ class TodayTasksFragment : Fragment(R.layout.fragment_main), InteractionListener
     private lateinit var soundPlayer: SoundPlayer
     private var menuProvider: MenuProvider? = null
 
-    //private lateinit var sharedPreferences: SharedPreferences
-    //private var tutorialTrigger: TutorialTrigger? = null
-
     private lateinit var recyclerView: RecyclerView
-    private val axisForward by lazy {
-        MaterialSharedAxis(MaterialSharedAxis.X, true).apply {
-            duration = resources.getInteger(R.integer.middle_duration).toLong()
-        }
-    }
-
-    private val axisBackward by lazy {
-        MaterialSharedAxis(MaterialSharedAxis.X, false).apply {
-            duration = resources.getInteger(R.integer.middle_duration).toLong()
-        }
-    }
-
-    /*override fun onAttach(context: Context) {
-        super.onAttach(context)
-        tutorialTrigger = context as? TutorialTrigger
-    }*/
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        //sharedPreferences = requireActivity().getSharedPreferences(PREF_TUTORIAL, Context.MODE_PRIVATE)
-        exitTransition = axisBackward
-        reenterTransition = axisForward
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough().apply {
+            duration = resources.getInteger(R.integer.middle_duration).toLong()
+        }
 
-        /**
-         * The below code is required to animate correctly when the user returns from [DetailFragment].
-         */
-        postponeEnterTransition()
         //Sound player and adapter
         mainTaskAdapter = ThingToDoAdapter(this, false)
         soundPlayer = SoundPlayer(requireContext())
-
-        super.onCreate(savedInstanceState)
     }
 
     override fun onCreateView(
@@ -132,11 +110,6 @@ class TodayTasksFragment : Fragment(R.layout.fragment_main), InteractionListener
                 mainTaskAdapter.submitList(it)
                 binding.emptyRecyclerView.viewEmptyRecyclerView.isVisible = false
                 binding.mainRecyclerView.isVisible = true
-                (requireView().parent as ViewGroup).viewTreeObserver
-                    .addOnPreDrawListener {
-                        startPostponedEnterTransition()
-                        true
-                    }
             }
         }
 
@@ -263,7 +236,7 @@ class TodayTasksFragment : Fragment(R.layout.fragment_main), InteractionListener
                 lifecycleScope.launch {
                     menu.findItem(R.id.action_hide_completed_tasks).isChecked =
                         viewModel.preferencesFlow.first().hideCompleted
-                    menu.findItem(R.id.action_hide_late_tasks).isChecked =
+                    menu.findItem(R.id.action_hide_late_tasks)?.isChecked =
                         viewModel.preferencesFlow.first().hideLate
                 }
             }

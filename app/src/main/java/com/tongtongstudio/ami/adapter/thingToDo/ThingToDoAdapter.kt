@@ -41,7 +41,6 @@ class ThingToDoAdapter(private val listener: InteractionListener, private val sh
         val context = parent.context
         return when (viewType) {
             ViewType.TASK.ordinal -> {
-                LayoutInflater.from(context).inflate(R.layout.item_task, parent, false)
                 val binding = ItemTaskBinding.inflate(LayoutInflater.from(context), parent, false)
                 TaskViewHolder(binding)
             }
@@ -67,6 +66,10 @@ class ThingToDoAdapter(private val listener: InteractionListener, private val sh
 
     fun getTaskList(): List<ThingToDo> {
         return elementsList
+    }
+
+    override fun areItemsTheSame(oldItem: ThingToDo, newItem: ThingToDo): Boolean {
+        return oldItem.taskRelations.mainTask.id == newItem.taskRelations.mainTask.id
     }
 
     inner class TaskViewHolder(

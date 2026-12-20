@@ -16,6 +16,9 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import com.tongtongstudio.ami.R
+import com.tongtongstudio.ami.data.ColorTheme
+import com.tongtongstudio.ami.data.PreferencesManager
+import com.tongtongstudio.ami.data.ThemeMode
 import com.tongtongstudio.ami.databinding.FragmentSettingsBinding
 import com.tongtongstudio.ami.domain.usecase.ExportDatabaseUseCase
 import com.tongtongstudio.ami.domain.usecase.ImportDatabaseUseCase
@@ -37,6 +40,9 @@ class SettingsFragment :
     @Inject
     lateinit var exportDatabaseUseCase: ExportDatabaseUseCase
 
+    @Inject
+    lateinit var preferencesManager: PreferencesManager
+
     private lateinit var binding: FragmentSettingsBinding
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -46,7 +52,43 @@ class SettingsFragment :
 
         setUpToolbar()
 
+        lifecycleScope.launch {
+            preferencesManager.globalPreferencesFlow.collect { prefs ->
+                when (prefs.themeMode) {
+                    ThemeMode.SYSTEM -> if (binding.themeRadioGroup.checkedRadioButtonId != R.id.radio_theme_system) binding.themeRadioGroup.check(R.id.radio_theme_system)
+                    ThemeMode.LIGHT -> if (binding.themeRadioGroup.checkedRadioButtonId != R.id.radio_theme_light) binding.themeRadioGroup.check(R.id.radio_theme_light)
+                    ThemeMode.DARK -> if (binding.themeRadioGroup.checkedRadioButtonId != R.id.radio_theme_dark) binding.themeRadioGroup.check(R.id.radio_theme_dark)
+                }
+                when (prefs.colorTheme) {
+                    ColorTheme.BLUE -> if (binding.colorThemeRadioGroup.checkedRadioButtonId != R.id.radio_color_blue) binding.colorThemeRadioGroup.check(R.id.radio_color_blue)
+                    ColorTheme.EMERALD -> if (binding.colorThemeRadioGroup.checkedRadioButtonId != R.id.radio_color_emerald) binding.colorThemeRadioGroup.check(R.id.radio_color_emerald)
+                    ColorTheme.PURPLE -> if (binding.colorThemeRadioGroup.checkedRadioButtonId != R.id.radio_color_purple) binding.colorThemeRadioGroup.check(R.id.radio_color_purple)
+                }
+            }
+        }
 
+        binding.themeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
+            val themeMode = when (checkedId) {
+                R.id.radio_theme_light -> ThemeMode.LIGHT
+                R.id.radio_theme_dark -> ThemeMode.DARK
+                else -> ThemeMode.SYSTEM
+            }
+            lifecycleScope.launch {
+                preferencesManager.updateThemeMode(themeMode)
+            }
+        }
+
+        binding.colorThemeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
+            val colorTheme = when (checkedId) {
+                R.id.radio_color_emerald -> ColorTheme.EMERALD
+                R.id.radio_color_purple -> ColorTheme.PURPLE
+                else -> ColorTheme.BLUE
+            }
+            lifecycleScope.launch {
+                preferencesManager.updateColorTheme(colorTheme)
+                requireActivity().recreate()
+            }
+        }
 
         binding.saveButton.setOnClickListener {
             // Ask user to edit file name

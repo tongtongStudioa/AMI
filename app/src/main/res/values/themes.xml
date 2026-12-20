@@ -63,4 +63,21 @@
 
     </style>
 
+    <style name="Theme.AMI.Blue" parent="Theme.AMI.Seed">
+    </style>
+
+    <style name="Theme.AMI.Emerald" parent="Theme.AMI.Seed">
+        <item name="colorPrimary">@color/emerald_primary</item>
+        <item name="colorOnPrimary">@color/emerald_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/emerald_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/emerald_onPrimaryContainer</item>
+    </style>
+
+    <style name="Theme.AMI.Purple" parent="Theme.AMI.Seed">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorOnPrimary">@color/purple_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/purple_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/purple_onPrimaryContainer</item>
+    </style>
+
 </resources>

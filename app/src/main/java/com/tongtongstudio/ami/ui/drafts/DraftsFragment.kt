@@ -56,11 +56,6 @@ class DraftsFragment : Fragment(R.layout.fragment_drafts), InteractionListener {
             adapter = draftAdapter
             layoutManager = LinearLayoutManager(requireContext())
             setHasFixedSize(false)
-            postponeEnterTransition()
-            viewTreeObserver.addOnPreDrawListener {
-                startPostponedEnterTransition()
-                true
-            }
         }
 
         val callback = object : ThingToDoItemCallback<ThingToDoAdapter>(
@@ -86,7 +81,7 @@ class DraftsFragment : Fragment(R.layout.fragment_drafts), InteractionListener {
         }
 
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 sharedViewModel.mainEvent.collect { event ->
                     when (event) {
                         is MainViewModel.SharedEvent.NavigateToEditScreen -> {

@@ -42,7 +42,7 @@ import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.transition.MaterialElevationScale
+import com.google.android.material.transition.MaterialSharedAxis
 import com.tongtongstudio.ami.R
 import com.tongtongstudio.ami.adapter.AutoCompleteAdapter
 import com.tongtongstudio.ami.adapter.simple.AttributeListener
@@ -119,8 +119,12 @@ class AddEditTaskFragment : Fragment(R.layout.fragment_add_edit_task) {
                 }
             } else showPermissionRationale()
         }
-        enterTransition = MaterialElevationScale(true) //MaterialSharedAxis(MaterialSharedAxis.X, true)
-        returnTransition = MaterialElevationScale(false) //MaterialSharedAxis(MaterialSharedAxis.X, false)
+        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true).apply {
+            duration = resources.getInteger(R.integer.middle_duration).toLong()
+        }
+        returnTransition = MaterialSharedAxis(MaterialSharedAxis.X, false).apply {
+            duration = resources.getInteger(R.integer.middle_duration).toLong()
+        }
     }
 
     @InternalCoroutinesApi

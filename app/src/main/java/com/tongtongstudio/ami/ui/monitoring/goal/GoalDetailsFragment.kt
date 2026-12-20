@@ -17,6 +17,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.core.view.doOnPreDraw
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
@@ -46,19 +47,34 @@ class GoalDetailsFragment : Fragment(R.layout.fragment_goal_details) {
     private val sharedViewModel: MainViewModel by activityViewModels()
     private lateinit var lineChart: LineChart
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        binding = FragmentGoalDetailsBinding.bind(view)
-
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         sharedElementEnterTransition = MaterialContainerTransform().apply {
             drawingViewId = R.id.nav_host_fragment
             duration = resources.getInteger(R.integer.long_duration).toLong()
             scrimColor = Color.TRANSPARENT
         }
+        sharedElementReturnTransition = MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = resources.getInteger(R.integer.long_duration).toLong()
+            scrimColor = Color.TRANSPARENT
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding = FragmentGoalDetailsBinding.bind(view)
+
         // Shared transition id
         ViewCompat.setTransitionName(binding.goalCardView, "shared_element_${viewModel.goal?.id}")
 
+        postponeEnterTransition()
+        view.doOnPreDraw { startPostponedEnterTransition() }
+
         binding.apply {
+            fabAdvanceGoal.setOnClickListener {
+                showAdvanceGoalDialog()
+            }
             goalName.text = viewModel.goal?.title ?: getString(R.string.no_information)
             goalCategory.text = viewModel.category?.title
             goalCategory.isVisible = viewModel.category != null
@@ -230,6 +246,41 @@ class GoalDetailsFragment : Fragment(R.layout.fragment_goal_details) {
         lineChart.setNoDataText("Aucune évaluation disponible")
         lineChart.setNoDataTextColor(R.attr.colorSurface)
         lineChart.setNoDataTextTypeface(Typeface.DEFAULT_BOLD)
+    }
+
+    // TODO: create dialog for this with appropriate ui like create assessment
+    private fun showAdvanceGoalDialog() {
+        val context = requireContext()
+        val inputLayout = com.google.android.material.textfield.TextInputLayout(context).apply {
+            hint = "Valeur / Score (${viewModel.goal?.unit ?: ""})"
+            val params = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(50, 30, 50, 0)
+            }
+            layoutParams = params
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+            val editText = com.google.android.material.textfield.TextInputEditText(context).apply {
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            }
+            addView(editText)
+        }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle("Faire avancer l'objectif")
+            .setMessage("Entrez la nouvelle valeur de progression pour ${viewModel.goal?.title ?: "cet objectif"} :")
+            .setView(inputLayout)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val text = inputLayout.editText?.text?.toString()
+                val score = text?.toFloatOrNull()
+                if (score != null) {
+                    viewModel.addIntermediateAssessment(score)
+                    com.google.android.material.snackbar.Snackbar.make(requireView(), "Progrès enregistré avec succès !", com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
 }

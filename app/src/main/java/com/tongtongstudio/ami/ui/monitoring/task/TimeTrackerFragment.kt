@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.tongtongstudio.ami.R
 import com.tongtongstudio.ami.adapter.WorkSessionListener
@@ -46,7 +47,7 @@ class TimeTrackerFragment : Fragment(R.layout.fragment_task_time_tracker), WorkS
         findNavController().addOnDestinationChangedListener { _, destination, _ ->
             if (destination.id == R.id.todayTasksFragment) {
                 // Stop timer, remove notification and save time worked
-                stopTrackingService()
+                stopTrackingService(false)
             }
         }
 
@@ -209,22 +210,68 @@ class TimeTrackerFragment : Fragment(R.layout.fragment_task_time_tracker), WorkS
     }
 
     private fun startOrResumeTracking() {
-        viewModel.updateServiceState( true)
+        viewModel.updateServiceState(true)
         if (viewModel.isTracking) {
             sendCommandToService(ACTION_PAUSE)
             binding.fabReset.isVisible = true
-            // TODO: create a button and function aside --> no possibility to save from notif
-            TrackingService.timeWorkedInMillis.value?.let { viewModel.saveTrackingTime(it) }
+            TrackingService.timeWorkedInMillis.value?.let { timeWorked ->
+                if (timeWorked > 0) {
+                    showCommentDialogForTracking(timeWorked)
+                }
+            }
         } else sendCommandToService(ACTION_START)
     }
 
-    private fun stopTrackingService() {
+    private fun stopTrackingService(showDialog: Boolean = false) {
         if (viewModel.isServiceAlive) {
-            if (viewModel.isTracking)
-                TrackingService.timeWorkedInMillis.value?.let { viewModel.saveTrackingTime(it) }
+            if (viewModel.isTracking) {
+                val timeWorked = TrackingService.timeWorkedInMillis.value ?: 0L
+                if (showDialog && timeWorked > 0) {
+                    showCommentDialogForTracking(timeWorked)
+                } else if (timeWorked > 0) {
+                    viewModel.saveTrackingTime(timeWorked, null)
+                }
+            }
             sendCommandToService(ACTION_CANCEL)
             viewModel.updateServiceState(false)
         }
+    }
+
+    // TODO: create dialog for this with appropriate ui : input layout material design
+    private fun showCommentDialogForTracking(timeWorked: Long) {
+        if (timeWorked <= 0) return
+        val context = requireContext()
+        val inputLayout = com.google.android.material.textfield.TextInputLayout(context).apply {
+            hint = getString(R.string.hint_comment_work_session)
+            val params = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(50, 30, 50, 0)
+            }
+            layoutParams = params
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+            val editText = com.google.android.material.textfield.TextInputEditText(context).apply {
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                maxLines = 3
+            }
+            addView(editText)
+        }
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle("🎉 Félicitations !")
+            .setMessage("Vous avez terminé une session de travail de ${TrackingTimeUtility.getFormattedTimeWorked(timeWorked) ?: ""}. Souhaitez-vous ajouter un commentaire ? (Optionnel)")
+            .setView(inputLayout)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val comment = inputLayout.editText?.text?.toString()?.takeIf { it.isNotBlank() }
+                viewModel.saveTrackingTime(timeWorked, comment)
+                Snackbar.make(requireView(), getString(R.string.msg_work_session_saved), Snackbar.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel) { _, _ ->
+                viewModel.saveTrackingTime(timeWorked, null)
+                Snackbar.make(requireView(), getString(R.string.msg_work_session_saved), Snackbar.LENGTH_SHORT).show()
+            }
+            .show()
     }
 
     private fun sendCommandToService(action: String) {

@@ -47,22 +47,30 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/task_name"
                         android:layout_width="0dp"
-                        android:layout_weight="10"
+                        android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Ami.Subtitle1.Day"
                         tools:text="task name example"
                         android:layout_gravity="start"/>
 
+                    <CheckBox
+                        android:id="@+id/checkbox_task_completed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/finished"
+                        android:layout_marginStart="10dp"/>
+
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/task_nature"
-                        android:layout_width="0dp"
-                        android:layout_weight="2"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
                         android:layout_gravity="end"
                         android:textAppearance="@style/TextAppearance.Ami.Body2"
                         tools:text="Nature" />

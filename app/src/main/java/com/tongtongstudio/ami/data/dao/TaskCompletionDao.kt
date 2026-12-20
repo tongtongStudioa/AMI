@@ -3,6 +3,7 @@ package com.tongtongstudio.ami.data.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.tongtongstudio.ami.data.datatables.TaskCompletion
@@ -28,4 +29,10 @@ interface TaskCompletionDao {
             "ORDER BY completionDate DESC " +
             "LIMIT 1")
     fun getLastTaskCompletion(parentTaskId: Long): Flow<TaskCompletion?>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(completion: List<TaskCompletion>)
+
+    @Query("SELECT * FROM task_completion_table")
+    suspend fun getAllTaskCompletions(): List<TaskCompletion>
 }
